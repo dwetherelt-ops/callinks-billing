@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalLINKS Pathways | Community Care Hub Operations Dashboard</title>
+<style>
+/* ââ Reset and base ââ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ââ Variables ââ */
+:root {
+  --navy: #1B3A6B;
+  --navy-dark: #142d54;
+  --teal: #2A8FA4;
+  --teal-light: #3aafc8;
+  --teal-bg: #e8f6f9;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-border: #fcd34d;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --gray: #6b7280;
+  --gray-light: #f9fafb;
+  --border: #e5e7eb;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* ââ Header ââ */
+.site-header {
+  background: var(--navy);
+  color: white;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.site-header h1 {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.9;
+  letter-spacing: 0.01em;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.last-updated {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+}
+.refresh-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+.refresh-btn:hover { background: rgba(255,255,255,0.2); }
+.refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ââ KPI Header Strip ââ */
+.kpi-strip {
+  background: var(--navy-dark);
+  padding: 16px 24px;
+  display: flex;
+  gap: 16px;
+}
+.kpi-card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 14px 20px;
+  flex: 1;
+  min-width: 0;
+}
+.kpi-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--teal-light);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ââ Nav tabs ââ */
+.nav-tabs {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  gap: 0;
+}
+.nav-tab {
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.nav-tab:hover { color: var(--navy); }
+.nav-tab.active {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+/* ââ Main content ââ */
+.main {
+  padding: 20px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ââ Alert banner ââ */
+.alert-banner {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.alert-banner .icon { font-size: 16px; }
+.alert-banner strong { color: var(--amber); }
+.alert-banner.hidden { display: none; }
+.alert-banner.critical { background: var(--red-bg); border-color: #fca5a5; }
+.alert-banner.critical strong { color: var(--red); }
+
+/* ââ Dashboard grid ââ */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-3-wide {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 16px;
+}
+
+/* ââ Cards ââ */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+.card-badge.red { background: var(--red-bg); color: var(--red); }
+.card-badge.green { background: var(--green-bg); color: var(--green); }
+.card-badge.amber { background: var(--amber-bg); color: var(--amber); }
+.card-badge.live {
+  background: var(--green-bg);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ââ Metric rows ââ */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.metric-row:last-child { border-bottom: none; }
+.metric-label { color: #374151; }
+.metric-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.metric-value.teal { color: var(--teal); }
+.metric-value.green { color: var(--green); }
+.metric-value.red { color: var(--red); }
+.metric-value.amber { color: var(--amber); }
+.metric-value.gray { color: var(--gray); font-weight: 400; }
+
+/* ââ Quick links grid ââ */
+.ql-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ql-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--gray-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.ql-item:hover {
+  background: var(--teal-bg);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.ql-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ââ Activity feed ââ */
+.activity-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.activity-dot.green { background: var(--green); }
+.activity-dot.blue { background: var(--teal); }
+.activity-dot.red { background: var(--red); }
+.activity-dot.amber { background: var(--amber); }
+.activity-dot.gray { background: var(--gray); }
+.activity-text { color: #374151; line-height: 1.4; }
+.activity-time { color: var(--gray); font-size: 11px; margin-top: 2px; }
+
+/* ââ Loading state ââ */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  display: inline-block;
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ââ Error state ââ */
+.error-msg {
+  text-align: center;
+  padding: 20px;
+  color: var(--red);
+  font-size: 12px;
+}
+.data-note {
+  font-size: 11px;
+  color: var(--gray);
+  text-align: center;
+  padding: 4px 0;
+  font-style: italic;
+}
+
+/* ââ Connection status ââ */
+.conn-status {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 11px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 50;
+}
+.conn-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.conn-dot.connected { background: var(--green); }
+.conn-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+.conn-dot.error { background: var(--red); }
+
+@media (max-width: 960px) {
+  .grid-3, .grid-3-wide { grid-template-columns: 1fr; }
+  .kpi-strip { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ââ Site header ââ -->
+<header class="site-header">
+  <h1>CalLINKS Pathways | Community Care Hub Operations Dashboard</h1>
+  <div class="header-right">
+    <span class="last-updated" id="lastUpdated">Loading...</span>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadData()">âº Refresh</button>
+  </div>
+</header>
+
+<!-- ââ KPI strip ââ -->
+<div class="kpi-strip">
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiMembers">â</div>
+    <div class="kpi-label">Active Members</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiECM02">â</div>
+    <div class="kpi-label">ECM02 Enrolled</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiCMs">â</div>
+    <div class="kpi-label">Case Managers</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiCounties">4</div>
+    <div class="kpi-label">Counties Served</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiBacklog">â</div>
+    <div class="kpi-label">Backlog Items</div>
+  </div>
+</div>
+
+<!-- ââ Nav tabs ââ -->
+<nav class="nav-tabs">
+  <a class="nav-tab active" onclick="showTab('billing')">Billing</a>
+  <a class="nav-tab" onclick="showTab('cbo')">CBO Network</a>
+  <a class="nav-tab" onclick="showTab('training')">Training</a>
+  <a class="nav-tab" onclick="showTab('reports')">Reports</a>
+  <a class="nav-tab" onclick="showTab('settings')">Settings</a>
+</nav>
+
+<!-- ââ Main dashboard ââ -->
+<main class="main" id="tabBilling">
+
+  <!-- Alert banner -->
+  <div class="alert-banner" id="alertBanner">
+    <span class="icon">â ï¸</span>
+    <div><strong id="alertText">Loading authorization data...</strong> <span id="alertDetail"></span></div>
+  </div>
+
+  <!-- Row 1: Billing Pipeline | Revenue Snapshot | Denial Tracker -->
+  <div class="grid-3" style="margin-bottom:16px;">
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Billing Pipeline</span>
+        <span class="card-badge" id="pipelineBadge">April 2026</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">Draft claims</span><span class="metric-value" id="pDraft">â</span></div>
+      <div class="metric-row"><span class="metric-label">Ready to submit</span><span class="metric-value teal" id="pReady">â</span></div>
+      <div class="metric-row"><span class="metric-label">Submitted (pending)</span><span class="metric-value" id="pSubmitted">â</span></div>
+      <div class="metric-row"><span class="metric-label">Paid this month</span><span class="metric-value green" id="pPaid">â</span></div>
+      <div class="metric-row"><span class="metric-label">Denied this month</span><span class="metric-value red" id="pDenied">â</span></div>
+      <div class="metric-row"><span class="metric-label">Collection rate</span><span class="metric-value teal" id="pCollection">â</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Revenue Snapshot</span>
+        <span class="card-badge green" id="revBadge">YTD 2026</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">Total billed (Apr)</span><span class="metric-value" id="rBilled">â</span></div>
+      <div class="metric-row"><span class="metric-label">Total paid (Apr)</span><span class="metric-value green" id="rPaid">â</span></div>
+      <div class="metric-row"><span class="metric-label">Total denied (Apr)</span><span class="metric-value red" id="rDenied">â</span></div>
+      <div class="metric-row"><span class="metric-label">Backlog at risk</span><span class="metric-value amber" id="rBacklog">â</span></div>
+      <div class="metric-row"><span class="metric-label">Recovery in progress</span><span class="metric-value" id="rRecovery">â</span></div>
+      <div class="metric-row"><span class="metric-label">YTD collected</span><span class="metric-value green" id="rYTD">â</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Denial Tracker</span>
+        <span class="card-badge red" id="denialBadge">â open</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">CO4 (modifier error)</span><span class="metric-value red" id="dCO4">â</span></div>
+      <div class="metric-row"><span class="metric-label">CO18 (duplicate)</span><span class="metric-value red" id="dCO18">â</span></div>
+      <div class="metric-row"><span class="metric-label">CO16 (missing info)</span><span class="metric-value amber" id="dCO16">â</span></div>
+      <div class="metric-row"><span class="metric-label">CO29 (timely filing)</span><span class="metric-value amber" id="dCO29">â</span></div>
+      <div class="metric-row"><span class="metric-label">CO45 (fee schedule)</span><span class="metric-value amber" id="dCO45">â</span></div>
+      <div class="metric-row"><span class="metric-label">Other / appeals</span><span class="metric-value gray" id="dOther">â</span></div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Auth Status | Quick Links | Recent Activity -->
+  <div class="grid-3-wide">
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Authorization Status</span>
+        <span class="card-badge" id="authBadge">Active Auths</span>
+      </div>
+      <div class="metric-row"><span class="metric-label">ECM02 active</span><span class="metric-value teal" id="aECM02">â</span></div>
+      <div class="metric-row"><span class="metric-label">Expiring in 30 days</span><span class="metric-value red" id="a30">â</span></div>
+      <div class="metric-row"><span class="metric-label">Expiring in 60 days</span><span class="metric-value amber" id="a60">â</span></div>
+      <div class="metric-row"><span class="metric-label">Expiring in 90 days</span><span class="metric-value" id="a90">â</span></div>
+      <div class="metric-row"><span class="metric-label">CS services active</span><span class="metric-value teal" id="aCS">â</span></div>
+      <div class="metric-row"><span class="metric-label">Renewals flagged</span><span class="metric-value amber" id="aRenewals">â</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Quick Links</span>
+      </div>
+      <div class="ql-grid">
+        <a class="ql-item" data-link="claims" href="#" target="_blank">
+          <div class="ql-icon">ð</div>
+          <div>Claims<br>Register</div>
+        </a>
+        <a class="ql-item" data-link="roster" href="#" target="_blank">
+          <div class="ql-icon">ð¤</div>
+          <div>Member<br>Roster</div>
+        </a>
+        <a class="ql-item" data-link="auths" href="#" target="_blank">
+          <div class="ql-icon">ð</div>
+          <div>Auth<br>Register</div>
+        </a>
+        <a class="ql-item" data-link="remittances" href="#" target="_blank">
+          <div class="ql-icon">ð°</div>
+          <div>Remittance<br>Log</div>
+        </a>
+        <a class="ql-item" data-link="denials" href="#" target="_blank">
+          <div class="ql-icon">â ï¸</div>
+          <div>Denial Log</div>
+        </a>
+        <a class="ql-item" href="TRAINING_URL" target="_blank">
+          <div class="ql-icon">ð</div>
+          <div>Training<br>Center</div>
+        </a>
+        <a class="ql-item" href="POWERBI_URL" target="_blank">
+          <div class="ql-icon">ð</div>
+          <div>Power BI<br>Dashboard</div>
+        </a>
+        <a class="ql-item" href="#" onclick="openBillingAssistant()">
+          <div class="ql-icon">ð¤</div>
+          <div>Billing<br>Assistant</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Activity</span>
+        <span class="card-badge live"><span class="live-dot"></span> Live</span>
+      </div>
+      <div id="activityFeed">
+        <div class="data-note">Loading activity...</div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- Other tab content (placeholders) -->
+<main class="main" id="tabCbo" style="display:none;">
+  <div class="card" style="text-align:center;padding:40px;">
+    <div style="font-size:32px;margin-bottom:12px;">ð¢</div>
+    <div style="font-size:16px;font-weight:600;color:var(--navy);margin-bottom:8px;">CBO Network</div>
+    <div style="color:var(--gray);">CBO portal and network management coming in Phase 1.</div>
+  </div>
+</main>
+<main class="main" id="tabTraining" style="display:none;">
+  <div class="card" style="text-align:center;padding:40px;">
+    <div style="font-size:32px;margin-bottom:12px;">ð</div>
+    <div style="font-size:16px;font-weight:600;color:var(--navy);margin-bottom:8px;">Training Center</div>
+    <div style="color:var(--gray);">Opens Training Center in a new tab.</div>
+    <br>
+    <a href="TRAINING_URL" target="_blank" style="background:var(--teal);color:white;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:500;">Open Training Center</a>
+  </div>
+</main>
+<main class="main" id="tabReports" style="display:none;">
+  <div class="card" style="text-align:center;padding:40px;">
+    <div style="font-size:32px;margin-bottom:12px;">ð</div>
+    <div style="font-size:16px;font-weight:600;color:var(--navy);margin-bottom:8px;">Reports</div>
+    <div style="color:var(--gray);">Power BI dashboard â configure workspace connection to activate.</div>
+  </div>
+</main>
+<main class="main" id="tabSettings" style="display:none;">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Dashboard Settings</span></div>
+    <div class="metric-row">
+      <span class="metric-label">SharePoint Site URL</span>
+      <span class="metric-value gray" id="settingSiteUrl" style="font-size:11px;"></span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Auto-refresh interval</span>
+      <span class="metric-value gray">5 minutes</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Current billing month</span>
+      <span class="metric-value gray" id="settingBillingMonth"></span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Lists status</span>
+      <span class="metric-value" id="settingListStatus">Checking...</span>
+    </div>
+    <div style="margin-top:16px;">
+      <button onclick="loadData()" style="background:var(--teal);color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;">Force Refresh Now</button>
+    </div>
+  </div>
+</main>
+
+<!-- Connection status pill -->
+<div class="conn-status" id="connStatus">
+  <div class="conn-dot loading" id="connDot"></div>
+  <span id="connText">Connecting...</span>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION â Edit these values for your environment
+// ============================================================
+const CONFIG = {
+  // Your SharePoint site URL (no trailing slash)
+  siteUrl: 'https://callinks.sharepoint.com/sites/signal-ops',
+
+  // Current billing month label â update each month
+  billingMonth: 'Apr 2026',
+
+  // SharePoint List names (must match what provision-lists.ps1 created)
+  lists: {
+    roster:      'Member_Roster',
+    claims:      'Claims_Register',
+    denials:     'Denial_Log',
+    auths:       'Auth_Register',
+    remittances: 'Remittance_Log',
+  },
+
+  // Links (update with real URLs after Lists are created)
+  links: {
+    training: 'https://dwetherelt-ops.github.io/callinks-training/',
+    powerbi:  'https://app.powerbi.com',
+  },
+
+  // Auto-refresh every N minutes
+  refreshMinutes: 5,
+};
+
+// ============================================================
+// SHAREPOINT REST API
+// All requests use the current user's SharePoint session.
+// The HTML must be hosted on the same SharePoint domain.
+// ============================================================
+
+async function spFetch(path, options = {}) {
+  const url = `${CONFIG.siteUrl}/_api/${path}`;
+  const response = await fetch(url, {
+    credentials: 'include',
+    headers: {
+      'Accept': 'application/json;odata=verbose',
+      'Content-Type': 'application/json;odata=verbose',
+      ...options.headers
+    },
+    ...options
+  });
+  if (!response.ok) {
+    const err = await response.text().catch(() => response.statusText);
+    throw new Error(`SharePoint API error ${response.status}: ${err.slice(0, 200)}`);
+  }
+  return response.json();
+}
+
+async function getListItems(listName, select, filter = '', top = 5000) {
+  let path = `web/lists/getbytitle('${listName}')/items?$select=${select}&$top=${top}`;
+  if (filter) path += `&$filter=${filter}`;
+  const data = await spFetch(path);
+  return data.d.results;
+}
+
+async function getListItemCount(listName, filter = '') {
+  if (!filter) {
+    const data = await spFetch(`web/lists/getbytitle('${listName}')/ItemCount`);
+    return data.d.ItemCount;
+  }
+  // For filtered counts, fetch items with $select=ID only
+  const items = await getListItems(listName, 'ID', filter, 5000);
+  return items.length;
+}
+
+// ============================================================
+// DATA LOADING AND KPI COMPUTATION
+// ============================================================
+
+let appData = { roster: [], claims: [], denials: [], auths: [], remittances: [] };
+
+async function loadData() {
+  setConnectionState('loading', 'Fetching live data...');
+  document.getElementById('refreshBtn').disabled = true;
+
+  try {
+    // Load all lists in parallel
+    const [roster, claims, denials, auths, remittances] = await Promise.all([
+      loadRoster(),
+      loadClaims(),
+      loadDenials(),
+      loadAuths(),
+      loadRemittances(),
+    ]);
+
+    appData = { roster, claims, denials, auths, remittances };
+    renderDashboard(appData);
+
+    const now = new Date();
+    document.getElementById('lastUpdated').textContent =
+      'Updated ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    setConnectionState('connected', `Live â¢ ${roster.length} members`);
+
+  } catch (err) {
+    console.error('Dashboard load error:', err);
+    const isNotFound = err.message.includes('404') || err.message.includes('not found');
+    if (isNotFound) {
+      setConnectionState('error', 'Lists not created yet â run provision-lists.ps1 first');
+      renderPlaceholderData();
+    } else {
+      setConnectionState('error', 'Connection error â check browser console');
+      renderPlaceholderData();
+    }
+  }
+
+  document.getElementById('refreshBtn').disabled = false;
+}
+
+async function loadRoster() {
+  return getListItems(
+    CONFIG.lists.roster,
+    'Medi_Cal_ID,Active_Insurance,ECM02_Active,CS02_Active,CS01_Active,CS03_Active,CS08_Active,Case_Manager_Name,County,ECM02_Episode_End,ECM02_Disenroll_Date'
+  );
+}
+
+async function loadClaims() {
+  return getListItems(
+    CONFIG.lists.claims,
+    'Claim_Status,Amount_Billed,Amount_Paid,Billing_Month,Denial_Code,Service_Type,Date_Submitted,Created'
+  );
+}
+
+async function loadDenials() {
+  return getListItems(
+    CONFIG.lists.denials,
+    'Status,Denial_Code,Amount_At_Risk,Amount_Recovered,Priority,Created,Member_Name,Service_Type'
+  );
+}
+
+async function loadAuths() {
+  return getListItems(
+    CONFIG.lists.auths,
+    'Service_Type,Auth_Status,Episode_End_Date,Days_Until_Expiry,Medi_Cal_ID,Case_Manager_Name'
+  );
+}
+
+async function loadRemittances() {
+  return getListItems(
+    CONFIG.lists.remittances,
+    'Net_Payment,Payment_Date,Reconciled,EFT_Draft_Number,Actual_Deposit,Total_Charges'
+  );
+}
+
+// ============================================================
+// KPI COMPUTATION
+// ============================================================
+
+function computeKPIs(data) {
+  const { roster, claims, denials, auths, remittances } = data;
+  const bm = CONFIG.billingMonth;
+
+  // --- Roster KPIs ---
+  const activeMembers = roster.filter(m =>
+    m.Active_Insurance === true &&
+    (!m.ECM02_Disenroll_Date || new Date(m.ECM02_Disenroll_Date) > new Date())
+  ).length;
+
+  const ecm02Enrolled = roster.filter(m => m.ECM02_Active === true).length;
+
+  const caseManagers = new Set(
+    roster.map(m => m.Case_Manager_Name).filter(Boolean)
+  ).size;
+
+  // --- Claims KPIs ---
+  const monthClaims = claims.filter(c => c.Billing_Month === bm);
+  const draft       = claims.filter(c => c.Claim_Status === 'Not Submitted').length;
+  const ready       = claims.filter(c => c.Claim_Status === 'Ready to Submit').length;
+  const submitted   = claims.filter(c => c.Claim_Status === 'Submitted').length;
+  const paid        = monthClaims.filter(c => c.Claim_Status === 'Paid').length;
+  const denied      = monthClaims.filter(c => c.Claim_Status === 'Denied').length;
+
+  const totalBilled = monthClaims.reduce((s, c) => s + (c.Amount_Billed || 0), 0);
+  const totalPaid   = monthClaims.filter(c => c.Claim_Status === 'Paid')
+                        .reduce((s, c) => s + (c.Amount_Paid || 0), 0);
+  const totalDenied = monthClaims.filter(c => c.Claim_Status === 'Denied')
+                        .reduce((s, c) => s + (c.Amount_Billed || 0), 0);
+  const collectionRate = totalBilled > 0 ? (totalPaid / totalBilled * 100) : 0;
+
+  const ytdCollected = claims.filter(c => c.Claim_Status === 'Paid')
+                        .reduce((s, c) => s + (c.Amount_Paid || 0), 0);
+
+  // --- Denials ---
+  const openDenials   = denials.filter(d => d.Status === 'Open');
+  const backlogAtRisk = openDenials.reduce((s, d) => s + (d.Amount_At_Risk || 0), 0);
+  const inRecovery    = denials.filter(d => ['In Review','Resubmitted'].includes(d.Status))
+                          .reduce((s, d) => s + (d.Amount_At_Risk || 0), 0);
+
+  const denialByCodes = {};
+  openDenials.forEach(d => {
+    const code = (d.Denial_Code || 'Other').toUpperCase();
+    denialByCodes[code] = (denialByCodes[code] || 0) + 1;
+  });
+
+  // --- Auths ---
+  const ecm02Auths  = auths.filter(a => a.Service_Type === 'ECM02' && a.Auth_Status === 'Active');
+  const exp30       = auths.filter(a => a.Auth_Status === 'Active' && getDaysUntil(a.Episode_End_Date) <= 30 && getDaysUntil(a.Episode_End_Date) >= 0).length;
+  const exp60       = auths.filter(a => a.Auth_Status === 'Active' && getDaysUntil(a.Episode_End_Date) > 30 && getDaysUntil(a.Episode_End_Date) <= 60).length;
+  const exp90       = auths.filter(a => a.Auth_Status === 'Active' && getDaysUntil(a.Episode_End_Date) > 60 && getDaysUntil(a.Episode_End_Date) <= 90).length;
+  const csActive    = auths.filter(a => ['CS01','CS02','CS03','CS08'].includes(a.Service_Type) && a.Auth_Status === 'Active').length;
+  const expiringSoon = auths.filter(a => a.Auth_Status === 'Expiring Soon').length;
+
+  return {
+    activeMembers, ecm02Enrolled, caseManagers,
+    draft, ready, submitted, paid, denied, collectionRate,
+    totalBilled, totalPaid, totalDenied, ytdCollected,
+    backlogAtRisk, inRecovery,
+    openDenials: openDenials.length, denialByCodes,
+    ecm02Auths: ecm02Auths.length, exp30, exp60, exp90, csActive, expiringSoon,
+    totalExpiring: exp30 + exp60 + exp90,
+  };
+}
+
+function getDaysUntil(dateStr) {
+  if (!dateStr) return 9999;
+  const d = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  return Math.floor((d - today) / (1000 * 60 * 60 * 24));
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+
+function renderDashboard(data) {
+  const k = computeKPIs(data);
+
+  // Header KPIs
+  setText('kpiMembers',  k.activeMembers);
+  setText('kpiECM02',    `~${k.ecm02Enrolled}`);
+  setText('kpiCMs',      k.caseManagers);
+  setText('kpiBacklog',  k.openDenials);
+
+  // Alert banner
+  if (k.exp30 > 0) {
+    document.getElementById('alertBanner').className = k.exp30 >= 10 ? 'alert-banner critical' : 'alert-banner';
+    setText('alertText', `${k.exp30} authorization${k.exp30 > 1 ? 's' : ''} expire${k.exp30 === 1 ? 's' : ''} within 30 days.`);
+    setText('alertDetail', 'Initiate JIVA renewals for critical items.');
+  } else if (k.totalExpiring > 0) {
+    document.getElementById('alertBanner').className = 'alert-banner';
+    setText('alertText', `${k.totalExpiring} authorizations expiring within 90 days.`);
+    setText('alertDetail', 'Review Auth Register for renewal schedule.');
+  } else {
+    document.getElementById('alertBanner').className = 'alert-banner hidden';
+  }
+
+  // Billing pipeline
+  setText('pDraft',      k.draft);
+  setText('pReady',      k.ready);
+  setText('pSubmitted',  k.submitted);
+  setText('pPaid',       k.paid);
+  setText('pDenied',     k.denied);
+  setText('pCollection', k.collectionRate.toFixed(1) + '%');
+
+  // Revenue
+  setText('rBilled',   fmt(k.totalBilled));
+  setText('rPaid',     fmt(k.totalPaid));
+  setText('rDenied',   fmt(k.totalDenied));
+  setText('rBacklog',  fmt(k.backlogAtRisk));
+  setText('rRecovery', fmt(k.inRecovery));
+  setText('rYTD',      fmt(k.ytdCollected));
+
+  // Denials by code
+  const dc = k.denialByCodes;
+  setText('dCO4',   dc['CO4']  || 0);
+  setText('dCO18',  dc['CO18'] || 0);
+  setText('dCO16',  dc['CO16'] || 0);
+  setText('dCO29',  dc['CO29'] || 0);
+  setText('dCO45',  dc['CO45'] || 0);
+
+  const knownCodes = ['CO4','CO18','CO16','CO29','CO45'];
+  const other = Object.entries(dc)
+    .filter(([k]) => !knownCodes.includes(k))
+    .reduce((s,[,v]) => s + v, 0);
+  setText('dOther', other);
+
+  document.getElementById('denialBadge').textContent = k.openDenials + ' open';
+
+  // Auth status
+  setText('aECM02',    k.ecm02Auths);
+  setText('a30',       k.exp30);
+  setText('a60',       k.exp60);
+  setText('a90',       k.exp90);
+  setText('aCS',       k.csActive);
+  setText('aRenewals', k.expiringSoon);
+
+  // Settings tab
+  document.getElementById('settingSiteUrl').textContent = CONFIG.siteUrl;
+  document.getElementById('settingBillingMonth').textContent = CONFIG.billingMonth;
+  document.getElementById('settingListStatus').innerHTML =
+    '<span style="color:var(--green);font-weight:600;">â All lists connected</span>';
+
+  // Activity feed
+  renderActivity(data);
+}
+
+function renderActivity(data) {
+  const { claims, denials, remittances } = data;
+  const events = [];
+
+  // Recent paid claims
+  const recentPaid = claims
+    .filter(c => c.Claim_Status === 'Paid' && c.Payment_Date)
+    .sort((a, b) => new Date(b.Payment_Date) - new Date(a.Payment_Date))
+    .slice(0, 2);
+  recentPaid.forEach(c => {
+    events.push({ type: 'blue', text: `Claim paid: ${fmt(c.Amount_Paid || 0)} received`, time: formatTime(c.Payment_Date) });
+  });
+
+  // Recent denials
+  const recentDenials = denials
+    .filter(d => d.Status === 'Open')
+    .sort((a, b) => new Date(b.Created) - new Date(a.Created))
+    .slice(0, 2);
+  recentDenials.forEach(d => {
+    events.push({ type: 'red', text: `${d.Denial_Code || 'Denial'} on ${d.Member_Name || 'member'} â ${d.Service_Type || ''}`, time: formatTime(d.Created) });
+  });
+
+  // Recent remittances
+  const recentERA = remittances
+    .sort((a, b) => new Date(b.Received_Date || b.Created) - new Date(a.Received_Date || a.Created))
+    .slice(0, 1);
+  recentERA.forEach(r => {
+    events.push({ type: 'green', text: `Remittance processed: ${fmt(r.Net_Payment || 0)} net payment`, time: formatTime(r.Payment_Date) });
+  });
+
+  events.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+  if (events.length === 0) {
+    document.getElementById('activityFeed').innerHTML =
+      '<div class="data-note">No recent activity. Add claims and denials to see live feed.</div>';
+    return;
+  }
+
+  document.getElementById('activityFeed').innerHTML = events.slice(0, 5).map(e => `
+    <div class="activity-item">
+      <div class="activity-dot ${e.type}"></div>
+      <div>
+        <div class="activity-text">${e.text}</div>
+        <div class="activity-time">${e.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// PLACEHOLDER DATA (shown when lists don't exist yet)
+// ============================================================
+
+function renderPlaceholderData() {
+  const placeholders = {
+    kpiMembers: '382', kpiECM02: '~365', kpiCMs: '16', kpiBacklog: '349',
+    pDraft: 'â', pReady: 'â', pSubmitted: 'â', pPaid: 'â', pDenied: 'â', pCollection: 'â',
+    rBilled: 'â', rPaid: 'â', rDenied: 'â', rBacklog: 'â', rRecovery: 'â', rYTD: 'â',
+    dCO4: 'â', dCO18: 'â', dCO16: 'â', dCO29: 'â', dCO45: 'â', dOther: 'â',
+    aECM02: 'â', a30: 'â', a60: 'â', a90: 'â', aCS: 'â', aRenewals: 'â',
+  };
+  Object.entries(placeholders).forEach(([id, val]) => setText(id, val));
+
+  document.getElementById('alertBanner').className = 'alert-banner';
+  document.getElementById('alertText').textContent = 'SharePoint Lists not yet created.';
+  document.getElementById('alertDetail').textContent = 'Run provision-lists.ps1 to set up the data layer, then reload.';
+  document.getElementById('denialBadge').textContent = 'â open';
+  document.getElementById('settingListStatus').innerHTML =
+    '<span style="color:var(--red);">â  Lists not found â run provision-lists.ps1</span>';
+  document.getElementById('activityFeed').innerHTML =
+    '<div class="data-note">Lists not yet created. Activity feed will populate after setup.</div>';
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function fmt(num) {
+  if (!num && num !== 0) return 'â';
+  return '$' + Math.round(num).toLocaleString('en-US');
+}
+
+function formatTime(dateStr) {
+  if (!dateStr) return 'Unknown';
+  const d = new Date(dateStr);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (d.toDateString() === today.toDateString()) {
+    return 'Today, ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  } else if (d.toDateString() === yesterday.toDateString()) {
+    return 'Yesterday, ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}) +
+    ', ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+
+function setConnectionState(state, text) {
+  const dot = document.getElementById('connDot');
+  const connText = document.getElementById('connText');
+  dot.className = 'conn-dot ' + state;
+  connText.textContent = text;
+}
+
+function showTab(tab) {
+  ['billing','cbo','training','reports','settings'].forEach(t => {
+    const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (el) el.style.display = t === tab ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['billing','cbo','training','reports','settings'][i] === tab);
+  });
+}
+
+function openBillingAssistant() {
+  alert('Billing Assistant (Copilot Studio agent) not yet configured.\n\nDeploy the Teams billing agent and update this link.');
+}
+
+// ============================================================
+// INITIALISE
+// ============================================================
+
+// Update links from config
+document.querySelectorAll('a[href="TRAINING_URL"]').forEach(a => a.href = CONFIG.links.training);
+document.querySelectorAll('a[href="POWERBI_URL"]').forEach(a => a.href = CONFIG.links.powerbi);
+
+// Wire up SharePoint list quick links
+const listLinkMap = {
+  claims:      `${CONFIG.siteUrl}/Lists/${CONFIG.lists.claims}`,
+  roster:      `${CONFIG.siteUrl}/Lists/${CONFIG.lists.roster}`,
+  auths:       `${CONFIG.siteUrl}/Lists/${CONFIG.lists.auths}`,
+  remittances: `${CONFIG.siteUrl}/Lists/${CONFIG.lists.remittances}`,
+  denials:     `${CONFIG.siteUrl}/Lists/${CONFIG.lists.denials}`,
+};
+document.querySelectorAll('a[data-link]').forEach(a => {
+  const key = a.dataset.link;
+  if (listLinkMap[key]) a.href = listLinkMap[key];
+});
+document.getElementById('settingSiteUrl').textContent = CONFIG.siteUrl;
+document.getElementById('settingBillingMonth').textContent = CONFIG.billingMonth;
+
+// Badge shows current month
+document.getElementById('pipelineBadge').textContent = CONFIG.billingMonth;
+
+// Initial load
+loadData();
+
+// Auto-refresh
+setInterval(loadData, CONFIG.refreshMinutes * 60 * 1000);
+</script>
+</body>
+</html>
